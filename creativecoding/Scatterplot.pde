@@ -1,254 +1,156 @@
 class ScatterPlot {
 
   Table data;
-
-  ArrayList<Integer> cumulativeWon;
-  ArrayList<Integer> cumulativeLost;
-
-  int maxValue = 0;
+  int[] pointsWon;
+  int[] pointsLost;
+  int maximumPoints = 1;
 
   ScatterPlot(Table data) {
-
     this.data = data;
 
-    cumulativeWon =
-      new ArrayList<Integer>();
-
-    cumulativeLost =
-      new ArrayList<Integer>();
+    int matches = data.getRowCount();
+    pointsWon = new int[matches];
+    pointsLost = new int[matches];
 
     calculateTotals();
   }
 
   void calculateTotals() {
-
-    int runningWon = 0;
-    int runningLost = 0;
+    int wonTotal = 0;
+    int lostTotal = 0;
+    int index = 0;
 
     for (TableRow row : data.rows()) {
+      wonTotal += row.getInt("KrishScore");
+      lostTotal += row.getInt("OpponentScore");
 
-      runningWon +=
-        row.getInt("KrishScore");
+      pointsWon[index] = wonTotal;
+      pointsLost[index] = lostTotal;
 
-      runningLost +=
-        row.getInt("OpponentScore");
+      maximumPoints = max(maximumPoints, wonTotal);
+      maximumPoints = max(maximumPoints, lostTotal);
 
-      cumulativeWon.add(runningWon);
-      cumulativeLost.add(runningLost);
-
-      if (runningWon > maxValue) {
-        maxValue = runningWon;
-      }
-
-      if (runningLost > maxValue) {
-        maxValue = runningLost;
-      }
+      index++;
     }
   }
 
   void display() {
+    int left = 90;
+    int right = width - 60;
+    int top = 100;
+    int bottom = height - 90;
 
     fill(0);
+    textAlign(CENTER);
     textSize(24);
-
-    text("Cumulative Points Won vs Lost",
-         width/2,
-         40);
-
-    int left = 80;
-    int right = 900;
-    int top = 100;
-    int bottom = 500;
-
-    // Axes
+    text("Change in Total Points Won vs Lost", width / 2, 40);
 
     stroke(0);
+    line(left, bottom, right, bottom);
+    line(left, top, left, bottom);
 
-    line(left,
-         bottom,
-         right,
-         bottom);
+    drawScales(left, right, top, bottom);
+    drawPoints(pointsWon, color(40, 170, 80), left, right, top, bottom);
+    drawPoints(pointsLost, color(220, 65, 65), left, right, top, bottom);
+    drawLabels(left, right, top, bottom);
+    drawLegend();
+  }
 
-    line(left,
-         top,
-         left,
-         bottom);
+  void drawScales(int left, int right, int top, int bottom) {
 
-    // Grid
-
-    for (int i = 0;
-         i <= 10;
-         i++) {
-
-      float y =
-        map(i,
-            0,
-            10,
-            bottom,
-            top);
+    for (int i = 0; i <= 10; i++) {
+      float y = map(i, 0, 10, bottom, top);
+      int value = round(map(i, 0, 10, 0, maximumPoints));
 
       stroke(220);
-
-      line(left,
-           y,
-           right,
-           y);
+      line(left, y, right, y);
 
       fill(0);
-
-      int label =
-        round(
-          map(i,
-              0,
-              10,
-              0,
-              maxValue)
-        );
-
-      text(label,
-           50,
-           y + 5);
+      textSize(12);
+      textAlign(RIGHT);
+      text(value, left - 10, y + 4);
     }
 
-    // Green line = points won
+    textAlign(CENTER);
 
-    stroke(0, 180, 0);
-    fill(0, 180, 0);
+    int matches = pointsWon.length;
+    int interval = 5;
 
-    for (int i = 0;
-         i < cumulativeWon.size();
-         i++) {
+    for (int i = 0; i < matches; i += interval) {
+      float x = map(i, 0, matches - 1, left, right);
 
-      float x =
-        map(i,
-            0,
-            cumulativeWon.size() - 1,
-            left,
-            right);
+      stroke(0);
+      line(x, bottom, x, bottom + 5);
 
-      float y =
-        map(cumulativeWon.get(i),
-            0,
-            maxValue,
-            bottom,
-            top);
+      fill(0);
+      text(i + 1, x, bottom + 20);
+    }
 
-      ellipse(x,
-              y,
-              8,
-              8);
+    if (matches > 0 && (matches - 1) % interval != 0) {
+      text(matches, right, bottom + 20);
+    }
+  }
+
+  void drawPoints(
+    int[] values,
+    color pointColour,
+    int left,
+    int right,
+    int top,
+    int bottom
+  ) {
+    stroke(pointColour);
+    strokeWeight(2);
+    fill(pointColour);
+
+    for (int i = 0; i < values.length; i++) {
+      float x = map(i, 0, values.length - 1, left, right);
+      float y = map(values[i], 0, maximumPoints, bottom, top);
+
+      ellipse(x, y, 8, 8);
 
       if (i > 0) {
+        float oldX = map(i - 1, 0, values.length - 1, left, right);
+        float oldY = map(values[i - 1], 0, maximumPoints, bottom, top);
 
-        float prevX =
-          map(i - 1,
-              0,
-              cumulativeWon.size() - 1,
-              left,
-              right);
-
-        float prevY =
-          map(cumulativeWon.get(i - 1),
-              0,
-              maxValue,
-              bottom,
-              top);
-
-        line(prevX,
-             prevY,
-             x,
-             y);
+        line(oldX, oldY, x, y);
       }
     }
 
-    // Red line = points lost
+    strokeWeight(1);
+  }
 
-    stroke(220, 50, 50);
-    fill(220, 50, 50);
-
-    for (int i = 0;
-         i < cumulativeLost.size();
-         i++) {
-
-      float x =
-        map(i,
-            0,
-            cumulativeLost.size() - 1,
-            left,
-            right);
-
-      float y =
-        map(cumulativeLost.get(i),
-            0,
-            maxValue,
-            bottom,
-            top);
-
-      ellipse(x,
-              y,
-              8,
-              8);
-
-      if (i > 0) {
-
-        float prevX =
-          map(i - 1,
-              0,
-              cumulativeLost.size() - 1,
-              left,
-              right);
-
-        float prevY =
-          map(cumulativeLost.get(i - 1),
-              0,
-              maxValue,
-              bottom,
-              top);
-
-        line(prevX,
-             prevY,
-             x,
-             y);
-      }
-    }
-
-    // Legend
-
-    fill(0, 180, 0);
-    ellipse(750, 70, 12, 12);
-
+  void drawLabels(int left, int right, int top, int bottom) {
     fill(0);
-    text("Points Won",
-         840,
-         75);
+    textAlign(CENTER);
+    textSize(15);
 
-    fill(220, 50, 50);
-    ellipse(750, 100, 12, 12);
-
-    fill(0);
-    text("Points Lost",
-         840,
-         105);
-
-    // Labels
-
-    textSize(16);
-
-    text("Match Number",
-         width/2,
-         550);
+    text("Match Number", (left + right) / 2, height - 25);
 
     pushMatrix();
-
-    translate(25,
-              height/2);
-
+    translate(25, (top + bottom) / 2);
     rotate(-HALF_PI);
-
-    text("Cumulative Points",
-         0,
-         0);
-
+    text("Total Points", 0, 0);
     popMatrix();
+  }
+
+  void drawLegend() {
+    noStroke();
+
+    fill(40, 170, 80);
+    ellipse(width - 285, 70, 12, 12);
+
+    fill(0);
+    textAlign(LEFT);
+    textSize(14);
+    text("Points won", width - 270, 75);
+
+    fill(220, 65, 65);
+    ellipse(width - 155, 70, 12, 12);
+
+    fill(0);
+    text("Points lost", width - 140, 75);
+
+    textAlign(CENTER);
   }
 }

@@ -1,13 +1,14 @@
 Table matchData;
 
 BarChart barChart;
-ScatterPlot scatterPlot;
 PieChart pieChart;
+ScatterPlot scatterPlot;
+RankingChart rankingChart;
+MoodPerformanceChart moodPerformanceChart;
 
 int currentScreen = 1;
 
 void setup() {
-
   size(1000, 600);
 
   matchData = loadTable(
@@ -15,13 +16,22 @@ void setup() {
     "header"
   );
 
+  if (matchData == null) {
+    println("ERROR: CSV could not be loaded.");
+    exit();
+    return;
+  }
+
   barChart = new BarChart(matchData);
-  scatterPlot = new ScatterPlot(matchData);
   pieChart = new PieChart(matchData);
-} 
+  scatterPlot = new ScatterPlot(matchData);
+  rankingChart = new RankingChart(matchData);
+  moodPerformanceChart = new MoodPerformanceChart(matchData);
+
+  textAlign(CENTER);
+}
 
 void draw() {
-
   background(255);
 
   if (currentScreen == 1) {
@@ -29,16 +39,33 @@ void draw() {
   }
 
   if (currentScreen == 2) {
-    scatterPlot.display();
+    pieChart.display();
   }
 
   if (currentScreen == 3) {
-    pieChart.display();
+    scatterPlot.display();
   }
+
+  if (currentScreen == 4) {
+    rankingChart.display();
+  }
+
+  if (currentScreen == 5) {
+    moodPerformanceChart.display();
+  }
+
+  fill(0);
+  textAlign(CENTER);
+  textSize(12);
+
+  text(
+    "1 = Bar | 2 = Pie | 3 = Scatter | 4 = Ranking | 5 = Mood Performance | ESC = Exit",
+    width / 2,
+    height - 8
+  );
 }
 
 void keyPressed() {
-
   if (key == '1') {
     currentScreen = 1;
   }
@@ -50,5 +77,12 @@ void keyPressed() {
   if (key == '3') {
     currentScreen = 3;
   }
-}
 
+  if (key == '4') {
+    currentScreen = 4;
+  }
+
+  if (key == '5') {
+    currentScreen = 5;
+  }
+}
