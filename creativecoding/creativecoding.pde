@@ -22,13 +22,17 @@ void setup() {
     return;
   }
 
+  createCharts();
+
+  textAlign(CENTER);
+}
+
+void createCharts() {
   barChart = new BarChart(matchData);
   pieChart = new PieChart(matchData);
   scatterPlot = new ScatterPlot(matchData);
   rankingChart = new RankingChart(matchData);
   moodPerformanceChart = new MoodPerformanceChart(matchData);
-
-  textAlign(CENTER);
 }
 
 void draw() {
@@ -36,21 +40,13 @@ void draw() {
 
   if (currentScreen == 1) {
     barChart.display();
-  }
-
-  if (currentScreen == 2) {
+  } else if (currentScreen == 2) {
     pieChart.display();
-  }
-
-  if (currentScreen == 3) {
+  } else if (currentScreen == 3) {
     scatterPlot.display();
-  }
-
-  if (currentScreen == 4) {
+  } else if (currentScreen == 4) {
     rankingChart.display();
-  }
-
-  if (currentScreen == 5) {
+  } else if (currentScreen == 5) {
     moodPerformanceChart.display();
   }
 
@@ -59,7 +55,7 @@ void draw() {
   textSize(12);
 
   text(
-    "1 = Bar | 2 = Pie | 3 = Scatter | 4 = Ranking | 5 = Mood Performance | ESC = Exit",
+    "1 = Bar | 2 = Pie | 3 = Scatter | 4 = Ranking | 5 = Mood | Esc = Quit | R = Reload Data",
     width / 2,
     height - 8
   );
@@ -68,21 +64,34 @@ void draw() {
 void keyPressed() {
   if (key == '1') {
     currentScreen = 1;
-  }
-
-  if (key == '2') {
+  } else if (key == '2') {
     currentScreen = 2;
-  }
-
-  if (key == '3') {
+  } else if (key == '3') {
     currentScreen = 3;
-  }
-
-  if (key == '4') {
+  } else if (key == '4') {
     currentScreen = 4;
+  } else if (key == '5') {
+    currentScreen = 5;
+  } else if (key == ESC) {
+    exit();
+  } else if (key == 'r' || key == 'R') {
+    reloadData();
+  }
+}
+
+void reloadData() {
+  Table updatedData = loadTable(
+    "Table_Tennis_Win_Loss.csv",
+    "header"
+  );
+
+  if (updatedData == null) {
+    println("ERROR: CSV could not be reloaded.");
+    return;
   }
 
-  if (key == '5') {
-    currentScreen = 5;
-  }
+  matchData = updatedData;
+  createCharts();
+
+  println("Rows loaded: " + matchData.getRowCount());
 }

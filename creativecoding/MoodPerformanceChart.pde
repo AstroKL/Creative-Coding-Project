@@ -14,8 +14,8 @@ class MoodPerformanceChart {
   void processData() {
     for (TableRow row : data.rows()) {
 
-      String mood = trim(row.getString("Mood"));
-      String result = trim(row.getString("Result"));
+      String mood = (row.getString("Mood"));
+      String result = (row.getString("Result"));
 
       int index = moods.indexOf(mood);
 
